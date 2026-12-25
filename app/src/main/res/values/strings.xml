@@ -1,4 +1,79 @@
 <resources>
-    <string name="app_name">Screen Timeout Quick Action</string>
-    <string name="title_activity_settings">SettingsActivity</string>
+	<string name="app_name">Screen Timeout Quick Action</string>
+	<string name="screen_timeout">Screen timeout</string>
+	<string name="never">Never</string>
+	<string name="on">On</string>
+	<string name="stays_on">Stays on until you turn it off</string>
+	<string name="turns_off_after">until the screen turns off</string>
+	<string name="tap_to_change">Change to the next timeout</string>
+	<string name="back">Back</string>
+
+	<plurals name="hours">
+		<item quantity="one">%d hour</item>
+		<item quantity="other">%d hours</item>
+	</plurals>
+	<plurals name="minutes">
+		<item quantity="one">%d minute</item>
+		<item quantity="other">%d minutes</item>
+	</plurals>
+	<plurals name="seconds">
+		<item quantity="one">%d second</item>
+		<item quantity="other">%d seconds</item>
+	</plurals>
+	<string name="hours_short">%dh</string>
+	<string name="minutes_short">%dm</string>
+	<string name="seconds_short">%ds</string>
+	<string name="less_than_a_minute">&lt;1m</string>
+
+	<string name="permission_title">One permission to start</string>
+	<string name="permission_text">Android asks you to allow this app to change system settings. It only changes the screen timeout.</string>
+	<string name="allow">Allow</string>
+	<string name="tap_to_allow">Tap to allow</string>
+
+	<string name="set_timeout">Set the timeout</string>
+	<string name="custom">Custom</string>
+	<string name="custom_title">Custom timeout</string>
+	<string name="custom_length">Length</string>
+	<string name="custom_range">From 10 seconds to 24 hours</string>
+	<string name="unit_seconds">Sec</string>
+	<string name="unit_minutes">Min</string>
+	<string name="unit_hours">Hr</string>
+	<string name="add">Add</string>
+	<string name="cancel">Cancel</string>
+	<string name="delete_timeout">Delete %s</string>
+
+	<string name="keep_awake">Keep awake</string>
+	<string name="keep_awake_text">Keeps the screen on for a while, then puts your timeout back.</string>
+	<string name="keep_awake_restores">Then back to %s</string>
+	<string name="keep_awake_left">left awake</string>
+	<string name="keep_awake_failed">Android didn\'t allow this right now. Try again from the app.</string>
+	<string name="keep_awake_notification_title">Keeping the screen on</string>
+	<string name="keep_awake_service_purpose">Keeps the screen on for a length of time that the user chose, shows the time left, and restores the previous screen timeout at the end.</string>
+	<string name="until_stopped">Until stopped</string>
+	<string name="time_left">%s left</string>
+	<string name="start">Start</string>
+	<string name="stop">Stop</string>
+	<string name="extend_minutes">+%d min</string>
+
+	<string name="tiles">Quick Settings tiles</string>
+	<string name="tile_cycles">Cycles through %s</string>
+	<string name="tile_chooses">Opens the list of timeouts</string>
+	<string name="tile_empty">No timeouts chosen yet</string>
+	<string name="add_to_quick_settings">Add to Quick Settings</string>
+	<string name="add_tile_manually">Open Quick Settings, tap the edit button, and drag the tiles up.</string>
+	<string name="tile_tap">When you tap the timeout tile</string>
+	<string name="tile_tap_cycle">Next timeout</string>
+	<string name="tile_tap_choose">Show list</string>
+	<string name="tile_cycle">Timeouts to cycle through</string>
+
+	<string name="settings">Settings</string>
+	<string name="theme">Theme</string>
+	<string name="theme_system">System</string>
+	<string name="theme_light">Light</string>
+	<string name="theme_dark">Dark</string>
+	<string name="dynamic_color">Wallpaper colors</string>
+	<string name="dynamic_color_text">Match the colors of your wallpaper</string>
+	<string name="stop_on_screen_off">Stop when the screen turns off</string>
+	<string name="stop_on_screen_off_text">Pressing the power button ends keep awake</string>
+	<string name="version">Version %s</string>
 </resources>
