@@ -68,8 +68,8 @@ fun SubScreen(title: String, onBack: () -> Unit, content: @Composable ColumnScop
 			verticalArrangement = Arrangement.spacedBy(8.dp),
 			modifier = Modifier
 				.fillMaxSize()
-				.verticalScroll(rememberScrollState())
 				.padding(padding)
+				.verticalScroll(rememberScrollState())
 				.padding(PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp))
 				.wrapContentWidth()
 				.widthIn(max = 640.dp),

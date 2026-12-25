@@ -39,6 +39,10 @@ fun AppTheme(settings: AppSettings, content: @Composable () -> Unit) {
 		val transparent = Color.Transparent.toArgb()
 		val style = SystemBarStyle.auto(transparent, transparent) { dark }
 		activity?.enableEdgeToEdge(style, style)
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+			// Nothing scrolls behind the navigation buttons, so they don't need a backdrop.
+			activity?.window?.isNavigationBarContrastEnforced = false
+		}
 	}
 
 	MaterialExpressiveTheme(

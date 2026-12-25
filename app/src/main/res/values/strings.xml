@@ -31,6 +31,7 @@
 	<string name="tap_to_allow">Tap to allow</string>
 
 	<string name="set_timeout">Set the timeout</string>
+	<string name="custom">Custom</string>
 	<string name="custom_title">Custom timeout</string>
 	<string name="custom_length">Length</string>
 	<string name="custom_range">From 10 seconds to 24 hours</string>

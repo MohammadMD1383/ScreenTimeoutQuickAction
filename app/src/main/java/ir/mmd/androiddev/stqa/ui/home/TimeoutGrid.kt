@@ -4,8 +4,11 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -79,7 +82,16 @@ fun TimeoutGrid(
 									.semantics { contentDescription = description }
 							) {
 								when {
-									timeout == null -> Icon(painterResource(R.drawable.ic_add), null)
+									timeout == null -> {
+										Icon(painterResource(R.drawable.ic_add), null, Modifier.size(20.dp))
+										Spacer(Modifier.width(4.dp))
+										Text(
+											stringResource(R.string.custom),
+											style = MaterialTheme.typography.titleMediumEmphasized,
+											maxLines = 1
+										)
+									}
+
 									timeout.isNever -> Icon(painterResource(R.drawable.ic_never), null)
 									else -> Text(
 										timeout.shortLabel(context),
