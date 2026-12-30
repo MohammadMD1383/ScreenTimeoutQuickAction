@@ -13,9 +13,11 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import androidx.core.graphics.createBitmap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -24,21 +26,54 @@ import kotlinx.coroutines.launch
 
 /** A tile that stays up to date for as long as Quick Settings is open. */
 abstract class LiveTile : TileService() {
-	private val scope = MainScope()
+	private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 	private var listening: Job? = null
+	private var lastRendered: TileContent? = null
 
-	/** Emits when the tile has to be drawn, including once at the start. */
+	/** Everything that decides how a tile looks, so unchanged updates skip redundant IPCs. */
+	protected data class TileContent(
+		val iconKey: Any,
+		val active: Boolean,
+		val label: String,
+		val subtitle: String
+	)
+
+	/** Emits when the tile may need to be redrawn while Quick Settings is open. */
 	protected abstract val updates: Flow<*>
 
-	protected abstract fun render()
+	protected abstract fun currentContent(): TileContent
+
+	protected abstract fun drawIcon(content: TileContent): Icon
+
+	protected fun render(force: Boolean = true) {
+		val tile = qsTile ?: return
+		val content = currentContent()
+		if (!force && content == lastRendered) return
+		lastRendered = content
+		tile.update(
+			icon = drawIcon(content),
+			active = content.active,
+			label = content.label,
+			subtitle = content.subtitle
+		)
+	}
+
+	override fun onTileAdded() {
+		super.onTileAdded()
+		render()
+	}
 
 	override fun onStartListening() {
+		super.onStartListening()
+		render()
 		listening?.cancel()
-		listening = scope.launch { updates.collect { render() } }
+		listening = scope.launch { updates.collect { render(force = false) } }
 	}
 
 	override fun onStopListening() {
 		listening?.cancel()
+		listening = null
+		super.onStopListening()
 	}
 
 	override fun onDestroy() {
@@ -56,6 +91,7 @@ class ScreenTimeoutTile : LiveTile() {
 	override val updates get() = app.screenTimeout.changes
 
 	override fun onClick() {
+		super.onClick()
 		val settings = app.settings.settings.value
 		when {
 			!app.screenTimeout.canWrite -> openActivity(app.screenTimeout.permissionIntent())
@@ -68,25 +104,27 @@ class ScreenTimeoutTile : LiveTile() {
 					openActivity(Intent(this, MainActivity::class.java))
 				} else {
 					app.setTimeout(next)
+					render()
 				}
 			}
 		}
 	}
 
-	override fun render() {
+	override fun currentContent(): TileContent {
 		val timeout = app.screenTimeout.current
 		val allowed = app.screenTimeout.canWrite
-		qsTile?.update(
-			icon = if (timeout.isNever) {
-				Icon.createWithResource(this, R.drawable.ic_never)
-			} else {
-				Icon.createWithBitmap(drawTileIcon(timeout.iconLabel(this)))
-			},
+		return TileContent(
+			iconKey = if (timeout.isNever) R.drawable.ic_never else timeout.iconLabel(this),
 			// Lit up only when the screen never turns off, since that's worth noticing.
 			active = allowed && timeout.isNever,
 			label = getString(R.string.screen_timeout),
 			subtitle = if (allowed) timeout.longLabel(this) else getString(R.string.tap_to_allow)
 		)
+	}
+
+	override fun drawIcon(content: TileContent): Icon = when (val key = content.iconKey) {
+		is Int -> Icon.createWithResource(this, key)
+		else -> Icon.createWithBitmap(drawTileIcon(key as String))
 	}
 }
 
@@ -110,18 +148,25 @@ class KeepAwakeTile : LiveTile() {
 	}
 
 	override fun onClick() {
+		super.onClick()
 		when {
 			!app.screenTimeout.canWrite -> openActivity(app.screenTimeout.permissionIntent())
-			app.keepAwake.session.value != null -> app.keepAwake.stop()
-			else -> app.keepAwake.start(app.settings.settings.value.keepAwakeMinutes)
+			app.keepAwake.session.value != null -> {
+				app.keepAwake.stop()
+				render()
+			}
+			else -> {
+				app.keepAwake.start(app.settings.settings.value.keepAwakeMinutes)
+				render()
+			}
 		}
 	}
 
-	override fun render() {
+	override fun currentContent(): TileContent {
 		val session = app.keepAwake.session.value
 		val minutes = app.settings.settings.value.keepAwakeMinutes
-		qsTile?.update(
-			icon = Icon.createWithResource(this, R.drawable.ic_keep_awake),
+		return TileContent(
+			iconKey = R.drawable.ic_keep_awake,
 			active = session != null,
 			label = getString(R.string.keep_awake),
 			subtitle = when {
@@ -133,6 +178,9 @@ class KeepAwakeTile : LiveTile() {
 			}
 		)
 	}
+
+	override fun drawIcon(content: TileContent): Icon =
+		Icon.createWithResource(this, R.drawable.ic_keep_awake)
 }
 
 private fun Tile.update(icon: Icon, active: Boolean, label: String, subtitle: String) {

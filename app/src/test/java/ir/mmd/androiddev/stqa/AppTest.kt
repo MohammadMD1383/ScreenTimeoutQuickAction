@@ -155,25 +155,69 @@ class AppTest {
 	}
 
 	@Test
-	fun `the tile steps through the cycle from any value`() {
-		app.settings.update { it.copy(cycle = setOf(Timeout(30.seconds), Timeout(5.minutes))) }
+	fun `the tile steps through the cycle and updates itself immediately`() {
+		app.settings.update { it.copy(cycle = setOf(Timeout(30.seconds), Timeout(5.minutes), Timeout.Never)) }
 		app.screenTimeout.current = Timeout(77.seconds)
 		val tile = Robolectric.setupService(ScreenTimeoutTile::class.java)
 
+		// Click without onStartListening: tile UI must still reflect the new timeout immediately.
 		tile.onClick()
 		assertEquals(Timeout(5.minutes), app.screenTimeout.current)
+		assertEquals("5 minutes", tile.qsTile.subtitle)
+		assertEquals(Tile.STATE_INACTIVE, tile.qsTile.state)
+
+		tile.onClick()
+		assertEquals(Timeout.Never, app.screenTimeout.current)
+		assertEquals("Never", tile.qsTile.subtitle)
+		assertEquals(Tile.STATE_ACTIVE, tile.qsTile.state)
+
 		tile.onClick()
 		assertEquals(Timeout(30.seconds), app.screenTimeout.current)
+		assertEquals("30 seconds", tile.qsTile.subtitle)
+		assertEquals(Tile.STATE_INACTIVE, tile.qsTile.state)
 	}
 
 	@Test
-	fun `the keep awake tile toggles`() {
+	fun `the tile renders synchronously when added and when listening starts`() {
+		app.screenTimeout.current = Timeout(10.minutes)
+		val tile = Robolectric.setupService(ScreenTimeoutTile::class.java)
+
+		tile.onTileAdded()
+		assertEquals("10 minutes", tile.qsTile.subtitle)
+
+		app.screenTimeout.current = Timeout(1.minutes)
+		tile.onStartListening()
+		assertEquals("1 minute", tile.qsTile.subtitle)
+	}
+
+	@Test
+	fun `an open timeout tile follows changes made elsewhere in the app`() {
+		val tile = Robolectric.setupService(ScreenTimeoutTile::class.java)
+		tile.onStartListening()
+		assertEquals("2 minutes", tile.qsTile.subtitle)
+
+		app.keepAwake.start(15)
+		shadowOf(app.mainLooper).idle()
+		assertEquals("Never", tile.qsTile.subtitle)
+		assertEquals(Tile.STATE_ACTIVE, tile.qsTile.state)
+
+		app.keepAwake.stop()
+		shadowOf(app.mainLooper).idle()
+		assertEquals("2 minutes", tile.qsTile.subtitle)
+		assertEquals(Tile.STATE_INACTIVE, tile.qsTile.state)
+	}
+
+	@Test
+	fun `the keep awake tile toggles and updates itself immediately`() {
 		val tile = Robolectric.setupService(KeepAwakeTile::class.java)
 
 		tile.onClick()
 		assertEquals(Timeout.Never, app.screenTimeout.current)
+		assertEquals(Tile.STATE_ACTIVE, tile.qsTile.state)
+
 		tile.onClick()
 		assertEquals(twoMinutes, app.screenTimeout.current)
+		assertEquals(Tile.STATE_INACTIVE, tile.qsTile.state)
 	}
 
 	@Test
@@ -181,7 +225,6 @@ class AppTest {
 		val tile = Robolectric.setupService(KeepAwakeTile::class.java)
 		app.keepAwake.start(15)
 		tile.onStartListening()
-		shadowOf(app.mainLooper).idle()
 		assertEquals(Tile.STATE_ACTIVE, tile.qsTile.state)
 
 		app.setTimeout(Timeout(30.seconds))
